@@ -1,0 +1,8 @@
+{
+  "name": "Remix MedGuard — Medicine Expiry Reminder",
+  "description": "Track medicine expiry dates, batch numbers, and stock levels with browser notifications and English + Kannada language support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

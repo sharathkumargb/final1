@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account and reminder preferences stored under the user's own UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User's primary email address (strictly owner-isolated PII).",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "kn"],
+          "description": "Preferred interface language (English or Kannada)."
+        },
+        "reminderDays": {
+          "type": "number",
+          "description": "Days before expiry to flag medicines as expiring soon (7, 14, 30, 60, or 90)."
+        },
+        "notificationsEnabled": {
+          "type": "boolean",
+          "description": "Whether browser expiry notifications are enabled while the app is open."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "language",
+        "reminderDays",
+        "notificationsEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Medicine": {
+      "title": "Medicine",
+      "description": "A tracked medicine entry belonging to a specific user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Medicine document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Brand or common medicine name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "genericName": {
+          "type": "string",
+          "description": "Optional generic or active ingredient name.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "tablet",
+            "capsule",
+            "syrup",
+            "injection",
+            "ointment",
+            "drops",
+            "inhaler",
+            "supplement",
+            "other"
+          ],
+          "description": "Dosage form or medicine category."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Current stock quantity in units (0 to 100000)."
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "tablets",
+            "capsules",
+            "bottles",
+            "tubes",
+            "strips",
+            "vials",
+            "sachets",
+            "units"
+          ],
+          "description": "Stock measurement unit."
+        },
+        "batchNumber": {
+          "type": "string",
+          "description": "Manufacturer batch or lot identifier.",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-zA-Z0-9\\-_\\/. ]+$"
+        },
+        "expiryDate": {
+          "type": "string",
+          "format": "date",
+          "description": "Expiry date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "storageNote": {
+          "type": "string",
+          "description": "Optional storage or dosage note.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "manufacturer": {
+          "type": "string",
+          "description": "Optional manufacturer or pharmacy name.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "lowStockThreshold": {
+          "type": "number",
+          "description": "Optional quantity threshold to alert for restocking."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "disposed"],
+          "description": "Lifecycle state of the medicine entry."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last updated timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "category",
+        "quantity",
+        "unit",
+        "batchNumber",
+        "expiryDate",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-only private user profile and reminder settings."
+    },
+    "/users/{userId}/medicines/{medicineId}": {
+      "schema": {
+        "$ref": "#/entities/Medicine"
+      },
+      "description": "Owner-only subcollection storing medicine inventory and expiry dates."
+    }
+  }
+}
